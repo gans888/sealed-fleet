@@ -55,7 +55,9 @@ const config: HardhatUserConfig = {
         count: 10,
       },
       chainId: 11155111,
-      url: `https://sepolia.infura.io/v3/${INFURA_API_KEY}`,
+      // Public RPC (no API key needed). Template default used Infura with
+      // INFURA_API_KEY, which we do not have.
+      url: "https://ethereum-sepolia-rpc.publicnode.com",
     },
   },
   paths: {
