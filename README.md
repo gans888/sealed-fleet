@@ -7,7 +7,7 @@ The house hides 3 ships (7 cells) on a 5×5 grid. You get 10 shots. Sink all 7 s
 Each shot reveals **only hit or miss** — ship positions never leave ciphertext.
 
 - **Contract (Sepolia):** [`0x0d3f764cF045AC39781def7D9fc2360d5FCcea6b`](https://sepolia.etherscan.io/address/0x0d3f764cF045AC39781def7D9fc2360d5FCcea6b)
-- **Live demo:** `frontend/` (static site — open `index.html` or serve it; no build step)
+- **Live demo:** https://gans888.github.io/sealed-fleet/ (static site — no build step)
 - **Video pitch (3 min) + X post:** by the author (scripts in `NOTES.md`)
 
 ## Why FHE is load-bearing
