@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sealed Fleet — Encrypted Battleship on Zama FHEVM</title>
+<meta name="description" content="Sealed Fleet: a solo Battleship game where the enemy fleet lives only as encrypted state on Sepolia (Zama FHEVM). Every shot reveals only hit or miss." />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">⚓</div>
+    <div>
+      <h1>SEALED FLEET</h1>
+      <p class="tag">Encrypted Battleship on Zama FHEVM · Season 5: Confidential Gaming</p>
+    </div>
+  </div>
+  <div class="contract-chip">
+    <span>Contract (Sepolia)</span>
+    <a id="contractLink" href="https://sepolia.etherscan.io/address/0x0d3f764cF045AC39781def7D9fc2360d5FCcea6b" target="_blank" rel="noopener">0x0d3f…cea6b</a>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <p>
+      The house hides <strong>3 ships (7 cells)</strong> on a 5×5 grid. You get
+      <strong>10 shots</strong>. Sink all 7 ship cells to win. The fleet is stored on-chain
+      as an <strong>encrypted bitmask</strong> — nobody, not even the contract, can see a ship
+      cell. Each shot reveals <strong>only hit or miss</strong>. On a transparent chain this
+      game would be trivially cheatable: the fleet would be readable from storage.
+    </p>
+    <div class="modes">
+      <button id="modeDemo" class="mode-btn active">🎮 Demo — no wallet</button>
+      <button id="modeLive" class="mode-btn">🔒 Play on Sepolia — real FHE</button>
+    </div>
+    <p id="demoNote" class="note">
+      Demo mode is a <strong>simulation</strong>: the fleet is hidden in this page only, not by real
+      FHE. Real confidentiality happens only in the contract on Sepolia — switch to Sepolia mode to play for real.
+    </p>
+    <p id="liveNote" class="note hidden">
+      Live mode plays the real contract on Sepolia. You need MetaMask + a little Sepolia test ETH.
+      Each shot is two steps: <strong>shoot</strong> (the contract computes hit/miss on encrypted data),
+      then <strong>settle</strong> (the Relayer decrypts just that one bit and the contract verifies the proof on-chain).
+      Public decryption takes a few seconds — that is the FHE coprocessor working, not a hang.
+    </p>
+  </section>
+
+  <section class="game">
+    <div class="board-wrap">
+      <div id="board" class="board" aria-label="Battle grid"></div>
+      <div class="legend">
+        <span><i class="sq unknown"></i> unshot</span>
+        <span><i class="sq miss"></i> miss</span>
+        <span><i class="sq hit"></i> hit</span>
+        <span><i class="sq ship"></i> ship (revealed at game end)</span>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="stats">
+        <div class="stat"><span class="label">Shots left</span><span id="shotsLeft" class="value">10</span></div>
+        <div class="stat"><span class="label">Hits</span><span id="hits" class="value">0 / 7</span></div>
+        <div class="stat"><span class="label">Game</span><span id="gameId" class="value small">—</span></div>
+      </div>
+      <div id="status" class="status">Press “New game” to start.</div>
+      <div class="actions">
+        <button id="newGameBtn" class="primary">🚢 New game</button>
+        <button id="connectBtn" class="secondary hidden">Connect wallet (Sepolia)</button>
+      </div>
+      <div id="txlog" class="txlog"></div>
+    </aside>
+  </section>
+
+  <section class="how">
+    <h2>How the secrecy works</h2>
+    <ol>
+      <li><strong>New game.</strong> The contract draws a fleet layout with <code>FHE.randEuint8</code> and picks it with <code>FHE.select</code> — entirely on encrypted data. The fleet is one encrypted 25-bit mask.</li>
+      <li><strong>Shoot.</strong> The contract checks your cell with <code>FHE.and</code> + <code>FHE.ne</code> and makes <em>only that one hit/miss bit</em> publicly decryptable. Ship positions never leave ciphertext.</li>
+      <li><strong>Settle.</strong> The Relayer decrypts the single bit; the contract verifies the KMS signatures with <code>FHE.checkSignatures</code>, so a forged hit is impossible. Win at 7 hits, lose at 10 shots — then the whole fleet is revealed for anyone to verify.</li>
+    </ol>
+    <p class="why">Why FHE is load-bearing here: if the fleet mask were plaintext, any player could read the contract storage and shoot only ship cells. The game only exists because the state stays encrypted.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Sealed Fleet · Zama Developer Program Mainnet Season 5 · Smart contract + frontend on Sepolia testnet ·
+  <a href="https://sepolia.etherscan.io/address/0x0d3f764cF045AC39781def7D9fc2360d5FCcea6b" target="_blank" rel="noopener">Etherscan</a> ·
+  <a href="https://github.com/zama-ai/fhevm-hardhat-template" target="_blank" rel="noopener">Built on the FHEVM Hardhat template</a></p>
+</footer>
+
+<script src="vendor/ethers.umd.min.js"></script>
+<script src="vendor/relayer-sdk.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
